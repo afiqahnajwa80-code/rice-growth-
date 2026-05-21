@@ -1,0 +1,445 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padi Growth Derivative Simulator (MR297)</title>
+    <!-- Tailwind CSS for modern, premium UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for smooth mathematical animations and graphing -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- KaTeX for beautiful, lightning-fast math LaTeX rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <span class="bg-emerald-600/50 text-emerald-200 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    SFA: Agrotech Bioscience Tool
+                </span>
+                <h1 class="text-3xl font-extrabold tracking-tight serif-title mt-1">Padi growth & Derivatives simulator</h1>
+                <p class="text-emerald-100 text-sm mt-1">Application of analytical derivatives $f'(x)$ to model Oryza sativa (MR297) growth dynamics</p>
+            </div>
+            <div class="flex items-center gap-3 self-start md:self-auto bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
+                <div class="text-right">
+                    <p class="text-xs text-emerald-200">Current Variety</p>
+                    <p class="text-sm font-bold text-white">MARDI MR297 (Rice)</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-amber-400 flex items-center justify-center text-emerald-900 font-bold text-lg">
+                    🌾
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Problem, Formulas, & Bioscience Context (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Real Scenario Context Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                <div class="flex items-center gap-2 text-emerald-700 font-bold text-lg mb-3">
+                    <span class="text-xl">🧬</span>
+                    <h2>The Bioscience Problem</h2>
+                </div>
+                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                    In Malaysian precision agrotechnology, tracking the exact growth rate of padi (*Oryza sativa*) is critical for optimizing nitrogen fertilizer scheduling. Padi height grows in a sigmoidal pattern. Applying fertilizers like Urea too early or too late reduces nutrient-use efficiency and increases runoff into local irrigation systems (e.g., MADA/KADA systems).
+                </p>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    By calculating the <strong>first derivative $H'(t)$</strong> of the height growth function $H(t)$, agronomists pinpoint the exact day of <strong>maximum acceleration (inflection point)</strong>. This identifies peak physiological activity, indicating when the padi crop has its highest nutrient uptake demand.
+                </p>
+            </div>
+
+            <!-- Mathematical Modeling Card (LaTeX) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                <div class="flex items-center gap-2 text-emerald-700 font-bold text-lg mb-3">
+                    <span class="text-xl">📐</span>
+                    <h2>Mathematical Formulation</h2>
+                </div>
+                <p class="text-slate-600 text-sm mb-4">
+                    Using growth data for variety MR297, we model the crop height $H(t)$ in centimeters over days $t$ (Days After Transplanting, DAT) with a logistic function:
+                </p>
+                
+                <!-- Equations Display -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 flex flex-col gap-3 my-4">
+                    <div class="text-center py-2">
+                        <span class="text-xs text-slate-500 block mb-1">Growth Function $H(t)$</span>
+                        <div class="text-lg font-semibold text-emerald-800" id="eqn-height">
+                            $$H(t) = \frac{105}{1 + e^{-0.06(t - 45)}} + 5$$
+                        </div>
+                    </div>
+                    <hr class="border-slate-200">
+                    <div class="text-center py-2">
+                        <span class="text-xs text-slate-500 block mb-1">Derivative Growth Rate $H'(t)$</span>
+                        <div class="text-sm font-mono text-emerald-900 bg-emerald-50/50 p-2 rounded-lg inline-block" id="eqn-derivative">
+                            $$H'(t) = \frac{6.3 \cdot e^{-0.06(t - 45)}}{\left(1 + e^{-0.06(t - 45)}\right)^2}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-500 space-y-1">
+                    <p>• <strong>$105\text{ cm}$</strong>: Maximum potential vegetative height adjustment.</p>
+                    <p>• <strong>$5\text{ cm}$</strong>: Initial average seedling height at transplanting ($t=0$).</p>
+                    <p>• <strong>$0.06$</strong>: Specific growth coefficient under optimal Malaysian climate conditions.</p>
+                    <p>• <strong>$45\text{ DAT}$</strong>: The mathematical point of inflection (midpoint of the growth cycle).</p>
+                </div>
+            </div>
+
+            <!-- Reference Sources -->
+            <div class="bg-gradient-to-br from-slate-100 to-slate-200/50 rounded-xl p-5 border border-slate-200 text-xs text-slate-600">
+                <h3 class="font-bold text-slate-700 uppercase tracking-wider mb-2">🇲🇾 Real Malaysian Data Sources</h3>
+                <ul class="space-y-1.5 list-disc list-inside">
+                    <li><span class="font-medium text-slate-800">MARDI Manual:</span> <em>Pakej Teknologi Padi Kumpulan Varieti MR297</em> (Heights approximate 105-110 cm maturity).</li>
+                    <li><span class="font-medium text-slate-800">DOA Malaysia:</span> <em>Pakej Amalan Ladang Baik (MyGAP)</em> rice yield statistics, Ministry of Agriculture and Food Security.</li>
+                    <li><span class="font-medium text-slate-800">Geographic Focus:</span> MADA Kedah & Sekinchan (Selangor) high-yield agronomic timelines.</li>
+                </ul>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Interactive Graph & Derivative Calculator (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Graph Container -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Interactive Growth & Derivative Graph</h2>
+                        <p class="text-xs text-slate-500">Click on the line chart or adjust the slider to see the instantaneous derivative $H'(t)$ tangent line</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold px-2.5 py-1 rounded-full">
+                        <span class="animate-pulse">🟢</span> Click Graph to Inspect
+                    </div>
+                </div>
+
+                <!-- Chart Canvas wrapper -->
+                <div class="relative w-full h-[320px] bg-slate-50/50 rounded-xl p-2 border border-slate-100">
+                    <canvas id="growthChart"></canvas>
+                </div>
+
+                <!-- Slider Control -->
+                <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="daySlider" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                            📅 Selected Day (DAT): 
+                            <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-0.5 rounded" id="sliderValue">45</span>
+                        </label>
+                        <span class="text-xs text-slate-400">Transplanting (0) to Harvest (100)</span>
+                    </div>
+                    <input 
+                        type="range" 
+                        id="daySlider" 
+                        min="0" 
+                        max="100" 
+                        value="45" 
+                        class="w-full h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-600 focus:outline-none"
+                    >
+                </div>
+            </div>
+
+            <!-- Calculated Derivative & Decoder Dashboard -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                <h3 class="text-md font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3 mb-4">
+                    ⚡ Instantaneous Growth Rate & Agrotech Insights
+                </h3>
+
+                <!-- Dashboard Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    
+                    <!-- Metric 1: Current Height -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 border border-emerald-100 p-4 rounded-xl flex flex-col justify-between">
+                        <span class="text-xs text-emerald-800 font-medium tracking-wide uppercase">Plant Height $H(t)$</span>
+                        <div>
+                            <span class="text-3xl font-extrabold text-emerald-900" id="currentHeightVal">60.2</span>
+                            <span class="text-sm font-bold text-emerald-700 ml-1">cm</span>
+                        </div>
+                        <span class="text-xs text-emerald-600 mt-2">Physiological height at day $t$</span>
+                    </div>
+
+                    <!-- Metric 2: Growth Rate (The Derivative) -->
+                    <div class="bg-gradient-to-br from-teal-50 to-teal-100/50 border border-teal-100 p-4 rounded-xl flex flex-col justify-between relative overflow-hidden">
+                        <span class="text-xs text-teal-800 font-medium tracking-wide uppercase flex items-center gap-1">
+                            Derivative $H'(t)$
+                            <span class="bg-teal-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded">dy/dx</span>
+                        </span>
+                        <div>
+                            <span class="text-3xl font-extrabold text-teal-900" id="currentDerivativeVal">1.58</span>
+                            <span class="text-sm font-bold text-teal-700 ml-1">cm/day</span>
+                        </div>
+                        <span class="text-xs text-teal-600 mt-2">Instantaneous growth velocity</span>
+                    </div>
+
+                    <!-- Metric 3: Growth Phase -->
+                    <div class="bg-gradient-to-br from-amber-50 to-amber-100/30 border border-amber-100 p-4 rounded-xl flex flex-col justify-between">
+                        <span class="text-xs text-amber-800 font-medium tracking-wide uppercase">Crop Phenology Phase</span>
+                        <div class="text-lg font-bold text-amber-900 leading-tight" id="growthPhaseName">
+                            Panicle Initiation
+                        </div>
+                        <span class="text-xs text-amber-600 mt-2" id="growthPhaseDays">Days 31 - 60 (Mid-Vegetative)</span>
+                    </div>
+
+                </div>
+
+                <!-- Layman Explanation Decoder -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        💡 Agronomist's Translation (Layman Explanation)
+                    </h4>
+                    <p class="text-slate-700 text-sm leading-relaxed" id="laymanExplanation">
+                        At this exact point, your padi crop is growing rapidly. It needs ample nutrition to maximize panicle development.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col sm:flex-row sm:justify-between items-center gap-4">
+            <p>© 2026 Agrotechnology Interactive Learning Tool. Powered by Chart.js & KaTeX.</p>
+            <p>Designed for agricultural bioscience education in Peninsular Malaysia.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive JS Application Logic -->
+    <script>
+        // Mathematical Constants for Oryza sativa (MR297) Curve
+        const L = 105;     // Max vegetative growth capacity (cm limit)
+        const k = 0.06;    // Growth rate constant
+        const t0 = 45;     // Midpoint inflection day
+        const offset = 5;  // Average seedling transplant height (cm)
+
+        // analytical height function: f(t)
+        function heightFunction(t) {
+            return (L / (1 + Math.exp(-k * (t - t0)))) + offset;
+        }
+
+        // analytical derivative: f'(t)
+        function derivativeFunction(t) {
+            const expTerm = Math.exp(-k * (t - t0));
+            const denominator = Math.pow(1 + expTerm, 2);
+            return (L * k * expTerm) / denominator;
+        }
+
+        // Calculate Tangent line dataset values for the graph
+        // Equation of tangent at x1, y1: y - y1 = m(x - x1) -> y = m(x - x1) + y1
+        function getTangentLineData(selectedT, m, y1) {
+            const tangentPoints = [];
+            // generate tangent line segment centered around selectedT
+            const startX = Math.max(0, selectedT - 15);
+            const endX = Math.min(100, selectedT + 15);
+            
+            for (let t = 0; t <= 100; t++) {
+                if (t >= startX && t <= endX) {
+                    const y = m * (t - selectedT) + y1;
+                    tangentPoints.push({ x: t, y: y });
+                } else {
+                    tangentPoints.push({ x: t, y: null }); // Don't draw outside domain
+                }
+            }
+            return tangentPoints;
+        }
+
+        // Generate full baseline data for chart init
+        const daysLabels = Array.from({length: 101}, (_, i) => i);
+        const heightData = daysLabels.map(t => heightFunction(t));
+
+        // Setup Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        
+        let chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: daysLabels,
+                datasets: [
+                    {
+                        label: 'Padi Height H(t) [cm]',
+                        data: heightData,
+                        borderColor: '#059669', // Emerald-600
+                        borderWidth: 3.5,
+                        backgroundColor: 'rgba(5, 150, 105, 0.04)',
+                        fill: true,
+                        pointRadius: 0, // hide individual points for clean curve
+                        tension: 0.1
+                    },
+                    {
+                        label: 'Derivative Tangent H\'(t)',
+                        data: [], // populated dynamically
+                        borderColor: '#d97706', // Amber-600
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        fill: false
+                    },
+                    {
+                        label: 'Active Point',
+                        data: [], // populated dynamically
+                        backgroundColor: '#dc2626', // Red
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        showLine: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Plus Jakarta Sans',
+                                size: 11
+                            },
+                            boxWidth: 15
+                        }
+                    },
+                    tooltip: {
+                        enabled: false // Customizing click instead
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Days After Transplanting (DAT)',
+                            font: {
+                                family: 'Plus Jakarta Sans',
+                                weight: 'bold',
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(241, 245, 249, 1)'
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 120,
+                        title: {
+                            display: true,
+                            text: 'Padi Height (cm)',
+                            font: {
+                                family: 'Plus Jakarta Sans',
+                                weight: 'bold',
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(241, 245, 249, 1)'
+                        }
+                    }
+                },
+                onClick: (e) => {
+                    const points = chartInstance.getElementsAtEventForMode(e, 'index', { intersect: false }, true);
+                    if (points.length > 0) {
+                        const clickedIndex = points[0].index;
+                        document.getElementById('daySlider').value = clickedIndex;
+                        updateVisualization(clickedIndex);
+                    }
+                }
+            }
+        });
+
+        // Growth Stage Agronomist Classifier Data
+        const phases = [
+            {
+                name: "Early Vegetative Phase (Active Tillering)",
+                range: "Days 0 - 30",
+                minDay: 0,
+                maxDay: 30,
+                textGen: (rate) => `At this early vegetative phase, your seedling is root-anchoring and producing initial tillers. Its instantaneous growth rate is slow ($H'(t) \\approx ${rate.toFixed(2)}\\text{ cm/day}$). The derivative is low because cell elongation is just starting. <strong>Agronomy Advice:</strong> Maintain shallow water levels (2-3 cm) to encourage maximum active tillering.`
+            },
+            {
+                name: "Mid-Late Vegetative Phase (Stem Elongation)",
+                range: "Days 31 - 60",
+                minDay: 31,
+                maxDay: 60,
+                textGen: (rate) => `This is the explosive growth window where the derivative $H'(t)$ reaches its absolute peak of $1.58\\text{ cm/day}$ (at day 45). The plant is consuming huge amounts of energy for rapid stem cell elongation. <strong>Agronomy Advice:</strong> Apply second nitrogen top dressing (Urea / NPK compound) immediately to capture this peak growth velocity and fuel the nascent panicle initiation.`
+            },
+            {
+                name: "Reproductive Phase (Heading / Flowering)",
+                range: "Days 61 - 85",
+                minDay: 61,
+                maxDay: 85,
+                textGen: (rate) => `The derivative is dropping rapidly now ($H'(t) \\approx ${rate.toFixed(2)}\\text{ cm/day}$). This is not a failure of growth, but a bioscience redirection! The plant is stopping stem elongation (H is stabilizing) to direct all photosynthate carbon towards forming the rice panicles and pollination. <strong>Agronomy Advice:</strong> Keep field fully flooded to prevent moisture stress during flowering.`
+            },
+            {
+                name: "Ripening Phase (Grain Filling & Maturity)",
+                range: "Days 86 - 100",
+                minDay: 86,
+                maxDay: 100,
+                textGen: (rate) => `The derivative is approaching zero ($H'(t) \\approx ${rate.toFixed(2)}\\text{ cm/day}$). The padi has reached its maximum maturity height. The crop cycle is ending as the grains ripen from milky to dough stages. <strong>Agronomy Advice:</strong> Gradually drain the water 10-14 days before harvest to accelerate uniform grain maturity and ready the field for combine harvesters.`
+            }
+        ];
+
+        // Central Visual Update Engine
+        function updateVisualization(day) {
+            // 1. Calculations
+            const height = heightFunction(day);
+            const derivative = derivativeFunction(day);
+
+            // 2. Compute Tangent Line Dataset
+            const tangentLine = getTangentLineData(day, derivative, height);
+
+            // 3. Update Chart Datasets
+            chartInstance.data.datasets[1].data = tangentLine.map(pt => pt.y);
+            chartInstance.data.datasets[2].data = daysLabels.map(t => t === day ? height : null);
+            chartInstance.update('none'); // Update without full slow animation for smooth sliding
+
+            // 4. Update UI Dashboard Elements
+            document.getElementById('sliderValue').innerText = day;
+            document.getElementById('currentHeightVal').innerText = height.toFixed(1);
+            document.getElementById('currentDerivativeVal').innerText = derivative.toFixed(2);
+
+            // Update Class/Phase Details
+            const currentPhase = phases.find(p => day >= p.minDay && day <= p.maxDay) || phases[0];
+            document.getElementById('growthPhaseName').innerText = currentPhase.name;
+            document.getElementById('growthPhaseDays').innerText = currentPhase.range;
+            
+            // Generate layman explanation
+            document.getElementById('laymanExplanation').innerHTML = currentPhase.textGen(derivative);
+
+            // Retrigger KaTeX math rendering inside the explanation text
+            renderMathInElement(document.getElementById('laymanExplanation'));
+        }
+
+        // Setup Events
+        const slider = document.getElementById('daySlider');
+        slider.addEventListener('input', (e) => {
+            updateVisualization(parseInt(e.target.value));
+        });
+
+        // Initialize display on load
+        window.addEventListener('load', () => {
+            updateVisualization(45); // Start at peak inflection point
+        });
+    </script>
+</body>
+</html>
+
+```
